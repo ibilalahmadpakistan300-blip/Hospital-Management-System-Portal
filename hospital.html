@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hospital Management System</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0d6efd;
+    --sidebar-bg: #0a1628;
+    --sidebar-width: 260px;
+    --header-height: 64px;
+    --accent: #1976d2;
+    --success: #2e7d32;
+    --warning: #ed6c02;
+    --danger: #c62828;
+    --card-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f0f4f8; color: #1a2332; min-height: 100vh; display: flex; }
+
+  /* Sidebar */
+  #sidebar {
+    width: var(--sidebar-width);
+    background: var(--sidebar-bg);
+    height: 100vh;
+    position: fixed;
+    left: 0; top: 0;
+    display: flex; flex-direction: column;
+    z-index: 1000;
+    transition: transform 0.3s;
+  }
+  .sidebar-brand {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .sidebar-brand .logo {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .sidebar-brand .logo-icon {
+    width: 38px; height: 38px; background: #1976d2;
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; color: #fff;
+  }
+  .sidebar-brand h5 {
+    color: #fff; font-size: 15px; font-weight: 600; margin: 0; line-height: 1.2;
+  }
+  .sidebar-brand small { color: rgba(255,255,255,0.45); font-size: 11px; }
+  .sidebar-nav { flex: 1; overflow-y: auto; padding: 12px 0; }
+  .nav-section-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 1px;
+    color: rgba(255,255,255,0.3); text-transform: uppercase;
+    padding: 12px 20px 4px;
+  }
+  .nav-item { list-style: none; }
+  .nav-link {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 20px; color: rgba(255,255,255,0.65);
+    text-decoration: none; font-size: 14px; font-weight: 500;
+    border-radius: 0; transition: all 0.15s; cursor: pointer;
+    border: none; background: none; width: 100%;
+  }
+  .nav-link:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .nav-link.active { background: #1976d2; color: #fff; }
+  .nav-link i { font-size: 18px; width: 20px; flex-shrink: 0; }
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .admin-card {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.06); border-radius: 10px; padding: 10px 12px;
+  }
+  .admin-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: #1976d2; display: flex; align-items: center;
+    justify-content: center; color: #fff; font-weight: 700; font-size: 14px;
+  }
+  .admin-info p { color: #fff; font-size: 13px; font-weight: 600; margin: 0; }
+  .admin-info span { color: rgba(255,255,255,0.4); font-size: 11px; }
+
+  /* Main Content */
+  #main-content {
+    margin-left: var(--sidebar-width);
+    flex: 1; min-height: 100vh; display: flex; flex-direction: column;
+  }
+
+  /* Header */
+  .top-header {
+    height: var(--header-height);
+    background: #fff; border-bottom: 1px solid #e8edf2;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 28px; position: sticky; top: 0; z-index: 100;
+  }
+  .header-left h4 { font-size: 18px; font-weight: 700; color: #0a1628; margin: 0; }
+  .header-left p { font-size: 12px; color: #8095a8; margin: 0; }
+  .header-right { display: flex; align-items: center; gap: 14px; }
+  .header-btn {
+    width: 38px; height: 38px; border: 1px solid #e8edf2; border-radius: 10px;
+    background: #fff; display: flex; align-items: center; justify-content: center;
+    color: #5a7184; cursor: pointer; position: relative; font-size: 16px;
+  }
+  .header-btn .badge-dot {
+    position: absolute; top: 6px; right: 6px;
+    width: 8px; height: 8px; background: #e53935; border-radius: 50%;
+    border: 2px solid #fff;
+  }
+  .date-chip {
+    background: #f0f4f8; border-radius: 8px; padding: 6px 12px;
+    font-size: 12px; color: #5a7184; font-weight: 500;
+  }
+
+  /* Pages */
+  .page-content { padding: 28px; flex: 1; }
+  .module-page { display: none; }
+  .module-page.active { display: block; }
+
+  /* Stat Cards */
+  .stat-card {
+    background: #fff; border-radius: 14px;
+    padding: 22px 24px; box-shadow: var(--card-shadow);
+    border: 1px solid #e8edf2; position: relative; overflow: hidden;
+  }
+  .stat-card .icon-wrap {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin-bottom: 14px;
+  }
+  .stat-card h3 { font-size: 28px; font-weight: 700; margin: 0 0 4px; color: #0a1628; }
+  .stat-card p { font-size: 13px; color: #8095a8; margin: 0 0 10px; }
+  .stat-card .trend { font-size: 12px; font-weight: 600; }
+  .stat-card .trend.up { color: #2e7d32; }
+  .stat-card .trend.down { color: #c62828; }
+  .ic-blue { background: #e3f0ff; color: #1976d2; }
+  .ic-green { background: #e8f5e9; color: #2e7d32; }
+  .ic-orange { background: #fff3e0; color: #ed6c02; }
+  .ic-red { background: #ffebee; color: #c62828; }
+  .ic-purple { background: #f3e5f5; color: #7b1fa2; }
+  .ic-teal { background: #e0f2f1; color: #00695c; }
+
+  /* Section Cards */
+  .section-card {
+    background: #fff; border-radius: 14px;
+    box-shadow: var(--card-shadow); border: 1px solid #e8edf2;
+  }
+  .section-card-header {
+    padding: 18px 24px; border-bottom: 1px solid #f0f4f8;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .section-card-header h5 { font-size: 15px; font-weight: 700; margin: 0; color: #0a1628; }
+  .section-card-body { padding: 24px; }
+
+  /* Tables */
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th {
+    padding: 10px 16px; font-size: 12px; font-weight: 600;
+    color: #8095a8; text-transform: uppercase; letter-spacing: 0.5px;
+    border-bottom: 1px solid #f0f4f8; background: #fafbfc; text-align: left;
+  }
+  .data-table td {
+    padding: 14px 16px; font-size: 14px; color: #1a2332;
+    border-bottom: 1px solid #f4f6f8;
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: #fafbfc; }
+  .badge-status {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+  }
+  .badge-active { background: #e8f5e9; color: #2e7d32; }
+  .badge-pending { background: #fff3e0; color: #ed6c02; }
+  .badge-inactive { background: #fce4ec; color: #c62828; }
+  .badge-completed { background: #e3f0ff; color: #1976d2; }
+  .avatar-sm {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px; flex-shrink: 0;
+  }
+  .action-btn {
+    width: 30px; height: 30px; border-radius: 8px; border: 1px solid #e8edf2;
+    background: #fff; display: inline-flex; align-items: center;
+    justify-content: center; cursor: pointer; color: #5a7184;
+    font-size: 14px; transition: all 0.15s; text-decoration: none;
+  }
+  .action-btn:hover { background: #f0f4f8; border-color: #c8d6e0; color: #0a1628; }
+  .action-btn.danger:hover { background: #ffebee; border-color: #ffcdd2; color: #c62828; }
+
+  /* Search & Filter bar */
+  .toolbar {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .search-input {
+    position: relative; flex: 1; min-width: 200px;
+  }
+  .search-input i {
+    position: absolute; left: 12px; top: 50%;
+    transform: translateY(-50%); color: #8095a8; font-size: 16px;
+  }
+  .search-input input {
+    width: 100%; padding: 9px 12px 9px 38px;
+    border: 1px solid #e8edf2; border-radius: 10px;
+    font-size: 14px; color: #1a2332; background: #fff; outline: none;
+  }
+  .search-input input:focus { border-color: #1976d2; box-shadow: 0 0 0 3px rgba(25,118,210,0.1); }
+  .btn-primary-custom {
+    background: #1976d2; color: #fff; border: none;
+    padding: 9px 18px; border-radius: 10px; font-size: 14px;
+    font-weight: 600; cursor: pointer; display: flex; align-items: center;
+    gap: 6px; white-space: nowrap; transition: background 0.15s;
+  }
+  .btn-primary-custom:hover { background: #1565c0; }
+  .btn-outline-custom {
+    background: #fff; color: #5a7184; border: 1px solid #e8edf2;
+    padding: 9px 16px; border-radius: 10px; font-size: 14px;
+    cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.15s;
+  }
+  .btn-outline-custom:hover { background: #f0f4f8; border-color: #c8d6e0; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(10,22,40,0.5);
+    z-index: 2000; display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .modal-overlay.show { opacity: 1; pointer-events: all; }
+  .modal-box {
+    background: #fff; border-radius: 16px; width: 520px; max-width: 95vw;
+    max-height: 90vh; overflow-y: auto;
+    transform: translateY(20px); transition: transform 0.2s;
+  }
+  .modal-overlay.show .modal-box { transform: translateY(0); }
+  .modal-header {
+    padding: 22px 26px; border-bottom: 1px solid #f0f4f8;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-header h5 { font-size: 16px; font-weight: 700; margin: 0; }
+  .modal-close {
+    width: 32px; height: 32px; border-radius: 8px; border: 1px solid #e8edf2;
+    background: #fff; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; font-size: 16px; color: #8095a8;
+  }
+  .modal-close:hover { background: #f0f4f8; }
+  .modal-body { padding: 26px; }
+  .modal-footer {
+    padding: 16px 26px; border-top: 1px solid #f0f4f8;
+    display: flex; justify-content: flex-end; gap: 10px;
+  }
+  .form-group { margin-bottom: 18px; }
+  .form-label { font-size: 13px; font-weight: 600; color: #1a2332; margin-bottom: 6px; display: block; }
+  .form-control-custom {
+    width: 100%; padding: 10px 14px;
+    border: 1px solid #e8edf2; border-radius: 10px;
+    font-size: 14px; color: #1a2332; outline: none;
+    transition: border-color 0.15s;
+  }
+  .form-control-custom:focus { border-color: #1976d2; box-shadow: 0 0 0 3px rgba(25,118,210,0.1); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* Dashboard Charts placeholder */
+  .mini-chart { height: 6px; background: #f0f4f8; border-radius: 3px; overflow: hidden; }
+  .mini-chart .fill { height: 100%; border-radius: 3px; }
+
+  /* Appointment card */
+  .appointment-slot {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 0; border-bottom: 1px solid #f4f6f8;
+  }
+  .appointment-slot:last-child { border-bottom: none; }
+  .time-badge {
+    background: #e3f0ff; color: #1976d2; border-radius: 8px;
+    padding: 6px 10px; font-size: 12px; font-weight: 700;
+    min-width: 64px; text-align: center;
+  }
+
+  /* Medicine stock indicator */
+  .stock-bar { height: 5px; border-radius: 3px; background: #f0f4f8; overflow: hidden; }
+  .stock-bar .fill { height: 100%; border-radius: 3px; }
+  .stock-high .fill { background: #2e7d32; }
+  .stock-med .fill { background: #ed6c02; }
+  .stock-low .fill { background: #c62828; }
+
+  /* Billing */
+  .bill-total-row { background: #f0f7ff; border-radius: 10px; padding: 14px 18px; margin-top: 16px; }
+
+  /* Reports */
+  .report-card {
+    background: #fff; border-radius: 14px; padding: 24px;
+    border: 1px solid #e8edf2; box-shadow: var(--card-shadow);
+    cursor: pointer; transition: box-shadow 0.15s;
+  }
+  .report-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.12); }
+  .report-card .ri-icon {
+    width: 50px; height: 50px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; margin-bottom: 14px;
+  }
+  .report-card h6 { font-size: 14px; font-weight: 700; margin: 0 0 4px; }
+  .report-card p { font-size: 12px; color: #8095a8; margin: 0; }
+
+  /* Login Page */
+  #login-page {
+    position: fixed; inset: 0; background: linear-gradient(135deg, #0a1628 0%, #1565c0 100%);
+    display: flex; align-items: center; justify-content: center; z-index: 9999;
+  }
+  .login-card {
+    background: #fff; border-radius: 20px; padding: 40px;
+    width: 420px; max-width: 95vw; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .login-logo {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 32px;
+  }
+  .login-logo .logo-icon {
+    width: 48px; height: 48px; background: #1976d2; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; color: #fff;
+  }
+  .login-logo h4 { font-size: 20px; font-weight: 700; margin: 0; color: #0a1628; }
+  .login-logo small { color: #8095a8; font-size: 12px; }
+  .login-title { font-size: 22px; font-weight: 700; color: #0a1628; margin-bottom: 6px; }
+  .login-sub { color: #8095a8; font-size: 14px; margin-bottom: 28px; }
+  .login-input-wrap { position: relative; margin-bottom: 16px; }
+  .login-input-wrap i {
+    position: absolute; left: 14px; top: 50%;
+    transform: translateY(-50%); color: #8095a8; font-size: 18px;
+  }
+  .login-input {
+    width: 100%; padding: 12px 14px 12px 44px;
+    border: 1px solid #e8edf2; border-radius: 12px;
+    font-size: 15px; color: #1a2332; outline: none;
+    transition: border-color 0.15s;
+  }
+  .login-input:focus { border-color: #1976d2; box-shadow: 0 0 0 3px rgba(25,118,210,0.1); }
+  .login-btn {
+    width: 100%; background: #1976d2; color: #fff; border: none;
+    padding: 13px; border-radius: 12px; font-size: 15px; font-weight: 700;
+    cursor: pointer; margin-top: 8px; transition: background 0.15s;
+  }
+  .login-btn:hover { background: #1565c0; }
+  .login-hint { background: #f0f7ff; border-radius: 10px; padding: 12px 16px; margin-top: 20px; font-size: 13px; color: #1976d2; }
+  .login-hint strong { display: block; margin-bottom: 2px; }
+
+  /* Toast */
+  .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+  .toast-msg {
+    background: #0a1628; color: #fff; border-radius: 10px;
+    padding: 12px 18px; font-size: 14px; display: flex; align-items: center;
+    gap: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    #sidebar { transform: translateX(-100%); }
+    #sidebar.open { transform: translateX(0); }
+    #main-content { margin-left: 0; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN PAGE ===================== -->
+<div id="login-page">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon"><i class="bi bi-heart-pulse-fill"></i></div>
+      <div>
+        <h4>MediCare HMS</h4>
+        <small>Hospital Management System</small>
+      </div>
+    </div>
+    <h2 class="login-title">Welcome back</h2>
+    <p class="login-sub">Sign in to your admin account</p>
+    <div class="login-input-wrap">
+      <i class="bi bi-envelope"></i>
+      <input class="login-input" id="loginEmail" type="email" placeholder="admin@hospital.com" value="admin@hospital.com">
+    </div>
+    <div class="login-input-wrap">
+      <i class="bi bi-lock"></i>
+      <input class="login-input" id="loginPass" type="password" placeholder="Password" value="admin123">
+    </div>
+    <button class="login-btn" onclick="doLogin()"><i class="bi bi-box-arrow-in-right me-2"></i>Sign in</button>
+    <div class="login-hint">
+      <strong>Demo credentials</strong>
+      Email: admin@hospital.com &nbsp;|&nbsp; Password: admin123
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SIDEBAR ===================== -->
+<nav id="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo">
+      <div class="logo-icon"><i class="bi bi-heart-pulse-fill"></i></div>
+      <div>
+        <h5>MediCare HMS</h5>
+        <small>Admin Panel</small>
+      </div>
+    </div>
+  </div>
+  <ul class="sidebar-nav" style="list-style:none;padding:0;">
+    <li class="nav-section-label">Main</li>
+    <li class="nav-item"><button class="nav-link active" onclick="showPage('dashboard',this)"><i class="bi bi-grid-1x2-fill"></i> Dashboard</button></li>
+    <li class="nav-section-label">Management</li>
+    <li class="nav-item"><button class="nav-link" onclick="showPage('doctors',this)"><i class="bi bi-person-badge-fill"></i> Doctors</button></li>
+    <li class="nav-item"><button class="nav-link" onclick="showPage('patients',this)"><i class="bi bi-people-fill"></i> Patients</button></li>
+    <li class="nav-item"><button class="nav-link" onclick="showPage('appointments',this)"><i class="bi bi-calendar2-week-fill"></i> Appointments</button></li>
+    <li class="nav-item"><button class="nav-link" onclick="showPage('medicines',this)"><i class="bi bi-capsule-pill"></i> Medicines</button></li>
+    <li class="nav-section-label">Finance</li>
+    <li class="nav-item"><button class="nav-link" onclick="showPage('billing',this)"><i class="bi bi-receipt"></i> Billing</button></li>
+    <li class="nav-section-label">Analytics</li>
+    <li class="nav-item"><button class="nav-link" onclick="showPage('reports',this)"><i class="bi bi-bar-chart-line-fill"></i> Reports</button></li>
+    <li class="nav-section-label">Account</li>
+    <li class="nav-item"><button class="nav-link" onclick="doLogout()"><i class="bi bi-box-arrow-left"></i> Logout</button></li>
+  </ul>
+  <div class="sidebar-footer">
+    <div class="admin-card">
+      <div class="admin-avatar">AD</div>
+      <div class="admin-info">
+        <p>Dr. Admin</p>
+        <span>Super Admin</span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== MAIN CONTENT ===================== -->
+<div id="main-content">
+  <header class="top-header">
+    <div class="header-left">
+      <h4 id="pageTitle">Dashboard</h4>
+      <p id="pageSubtitle">Welcome back, Dr. Admin</p>
+    </div>
+    <div class="header-right">
+      <div class="date-chip"><i class="bi bi-calendar3 me-1"></i><span id="currentDate"></span></div>
+      <div class="header-btn" onclick="showToast('🔔 No new notifications')">
+        <i class="bi bi-bell"></i>
+        <span class="badge-dot"></span>
+      </div>
+      <div class="header-btn" onclick="showToast('⚙️ Settings coming soon')">
+        <i class="bi bi-gear"></i>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="module-page active" id="page-dashboard">
+      <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+          <div class="stat-card">
+            <div class="icon-wrap ic-blue"><i class="bi bi-person-badge-fill"></i></div>
+            <h3>48</h3><p>Total Doctors</p>
+            <span class="trend up"><i class="bi bi-arrow-up-short"></i>+4 this month</span>
+            <div class="mini-chart mt-2"><div class="fill" style="width:72%;background:#1976d2;"></div></div>
+          </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <div class="stat-card">
+            <div class="icon-wrap ic-green"><i class="bi bi-people-fill"></i></div>
+            <h3>1,284</h3><p>Total Patients</p>
+            <span class="trend up"><i class="bi bi-arrow-up-short"></i>+87 this month</span>
+            <div class="mini-chart mt-2"><div class="fill" style="width:85%;background:#2e7d32;"></div></div>
+          </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <div class="stat-card">
+            <div class="icon-wrap ic-orange"><i class="bi bi-calendar2-check-fill"></i></div>
+            <h3>326</h3><p>Appointments Today</p>
+            <span class="trend down"><i class="bi bi-arrow-down-short"></i>-12 vs yesterday</span>
+            <div class="mini-chart mt-2"><div class="fill" style="width:60%;background:#ed6c02;"></div></div>
+          </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <div class="stat-card">
+            <div class="icon-wrap ic-purple"><i class="bi bi-currency-dollar"></i></div>
+            <h3>$84,200</h3><p>Monthly Revenue</p>
+            <span class="trend up"><i class="bi bi-arrow-up-short"></i>+18% vs last month</span>
+            <div class="mini-chart mt-2"><div class="fill" style="width:78%;background:#7b1fa2;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+          <div class="stat-card">
+            <div class="icon-wrap ic-teal"><i class="bi bi-capsule-pill"></i></div>
+            <h3>892</h3><p>Medicine Items</p>
+            <span class="trend down" style="color:#ed6c02"><i class="bi bi-exclamation-circle me-1"></i>12 low stock</span>
+          </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <div class="stat-card">
+            <div class="icon-wrap ic-red"><i class="bi bi-hospital-fill"></i></div>
+            <h3>142</h3><p>Beds Occupied</p>
+            <span class="trend" style="color:#8095a8">of 200 total (71%)</span>
+          </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <div class="stat-card">
+            <div class="icon-wrap ic-blue"><i class="bi bi-clipboard2-pulse-fill"></i></div>
+            <h3>58</h3><p>Pending Reports</p>
+            <span class="trend down"><i class="bi bi-arrow-down-short"></i>-5 from yesterday</span>
+          </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <div class="stat-card">
+            <div class="icon-wrap ic-green"><i class="bi bi-check-circle-fill"></i></div>
+            <h3>97%</h3><p>Patient Satisfaction</p>
+            <span class="trend up"><i class="bi bi-arrow-up-short"></i>+2% this week</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-lg-7">
+          <div class="section-card">
+            <div class="section-card-header">
+              <h5><i class="bi bi-calendar2-week me-2" style="color:#1976d2"></i>Today's Appointments</h5>
+              <button class="btn-outline-custom" onclick="showPage('appointments',null)" style="font-size:12px;padding:5px 12px;">View all</button>
+            </div>
+            <div class="section-card-body" style="padding:0 24px;">
+              <div id="dashAppts"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="section-card">
+            <div class="section-card-header">
+              <h5><i class="bi bi-person-badge me-2" style="color:#1976d2"></i>Department Overview</h5>
+            </div>
+            <div class="section-card-body" style="padding-top:8px;">
+              <div id="deptOverview"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== DOCTORS ===== -->
+    <div class="module-page" id="page-doctors">
+      <div class="toolbar">
+        <div class="search-input"><i class="bi bi-search"></i><input id="doctorSearch" type="text" placeholder="Search doctors..." oninput="renderDoctors()"></div>
+        <select class="form-control-custom" id="deptFilter" onchange="renderDoctors()" style="width:auto;padding:9px 14px;">
+          <option value="">All Departments</option>
+          <option>Cardiology</option><option>Neurology</option><option>Pediatrics</option>
+          <option>Orthopedics</option><option>General Medicine</option><option>Dermatology</option>
+        </select>
+        <button class="btn-primary-custom" onclick="openModal('doctorModal','Add Doctor')"><i class="bi bi-plus-lg"></i> Add Doctor</button>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header">
+          <h5>Doctors List</h5>
+          <span id="doctorCount" style="font-size:13px;color:#8095a8;"></span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="doctorTable">
+            <thead>
+              <tr>
+                <th>Doctor</th><th>Department</th><th>Specialization</th>
+                <th>Phone</th><th>Patients</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="doctorTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-overlay" id="doctorModal">
+        <div class="modal-box">
+          <div class="modal-header">
+            <h5 id="doctorModalTitle">Add Doctor</h5>
+            <button class="modal-close" onclick="closeModal('doctorModal')"><i class="bi bi-x-lg"></i></button>
+          </div>
+          <div class="modal-body">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">First Name</label><input class="form-control-custom" id="dFirstName" placeholder="John"></div>
+              <div class="form-group"><label class="form-label">Last Name</label><input class="form-control-custom" id="dLastName" placeholder="Smith"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Department</label>
+                <select class="form-control-custom" id="dDept">
+                  <option>Cardiology</option><option>Neurology</option><option>Pediatrics</option>
+                  <option>Orthopedics</option><option>General Medicine</option><option>Dermatology</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="form-label">Specialization</label><input class="form-control-custom" id="dSpec" placeholder="e.g. Heart Surgeon"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Phone</label><input class="form-control-custom" id="dPhone" placeholder="+1 (555) 000-0000"></div>
+              <div class="form-group"><label class="form-label">Email</label><input class="form-control-custom" id="dEmail" type="email" placeholder="doctor@hospital.com"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Joining Date</label><input class="form-control-custom" id="dJoin" type="date"></div>
+              <div class="form-group">
+                <label class="form-label">Status</label>
+                <select class="form-control-custom" id="dStatus"><option>Active</option><option>Inactive</option></select>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn-outline-custom" onclick="closeModal('doctorModal')">Cancel</button>
+            <button class="btn-primary-custom" onclick="saveDoctor()"><i class="bi bi-check-lg me-1"></i>Save Doctor</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PATIENTS ===== -->
+    <div class="module-page" id="page-patients">
+      <div class="toolbar">
+        <div class="search-input"><i class="bi bi-search"></i><input id="patientSearch" type="text" placeholder="Search patients..." oninput="renderPatients()"></div>
+        <button class="btn-primary-custom" onclick="openModal('patientModal','Add Patient')"><i class="bi bi-plus-lg"></i> Add Patient</button>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header">
+          <h5>Patients List</h5>
+          <span id="patientCount" style="font-size:13px;color:#8095a8;"></span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="patientTable">
+            <thead>
+              <tr><th>Patient</th><th>Age / Gender</th><th>Blood Group</th><th>Phone</th><th>Last Visit</th><th>Doctor</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="patientTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-overlay" id="patientModal">
+        <div class="modal-box">
+          <div class="modal-header">
+            <h5 id="patientModalTitle">Add Patient</h5>
+            <button class="modal-close" onclick="closeModal('patientModal')"><i class="bi bi-x-lg"></i></button>
+          </div>
+          <div class="modal-body">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">First Name</label><input class="form-control-custom" id="pFirstName" placeholder="Jane"></div>
+              <div class="form-group"><label class="form-label">Last Name</label><input class="form-control-custom" id="pLastName" placeholder="Doe"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Age</label><input class="form-control-custom" id="pAge" type="number" placeholder="35"></div>
+              <div class="form-group">
+                <label class="form-label">Gender</label>
+                <select class="form-control-custom" id="pGender"><option>Male</option><option>Female</option><option>Other</option></select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Blood Group</label>
+                <select class="form-control-custom" id="pBlood">
+                  <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                  <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="form-label">Phone</label><input class="form-control-custom" id="pPhone" placeholder="+1 (555) 000-0000"></div>
+            </div>
+            <div class="form-group"><label class="form-label">Address</label><input class="form-control-custom" id="pAddress" placeholder="123 Main Street, City"></div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Assigned Doctor</label>
+                <select class="form-control-custom" id="pDoctor"><option>Dr. James Wilson</option><option>Dr. Sarah Chen</option><option>Dr. Michael Torres</option></select>
+              </div>
+              <div class="form-group"><label class="form-label">Admission Date</label><input class="form-control-custom" id="pAdmit" type="date"></div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn-outline-custom" onclick="closeModal('patientModal')">Cancel</button>
+            <button class="btn-primary-custom" onclick="savePatient()"><i class="bi bi-check-lg me-1"></i>Save Patient</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== APPOINTMENTS ===== -->
+    <div class="module-page" id="page-appointments">
+      <div class="toolbar">
+        <div class="search-input"><i class="bi bi-search"></i><input id="apptSearch" type="text" placeholder="Search appointments..." oninput="renderAppointments()"></div>
+        <input type="date" class="form-control-custom" id="apptDateFilter" onchange="renderAppointments()" style="width:auto;padding:9px 14px;">
+        <button class="btn-primary-custom" onclick="openModal('apptModal','Book Appointment')"><i class="bi bi-plus-lg"></i> Book Appointment</button>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header">
+          <h5>Appointments</h5>
+          <span id="apptCount" style="font-size:13px;color:#8095a8;"></span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr><th>Patient</th><th>Doctor</th><th>Department</th><th>Date</th><th>Time</th><th>Type</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="apptTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-overlay" id="apptModal">
+        <div class="modal-box">
+          <div class="modal-header">
+            <h5>Book Appointment</h5>
+            <button class="modal-close" onclick="closeModal('apptModal')"><i class="bi bi-x-lg"></i></button>
+          </div>
+          <div class="modal-body">
+            <div class="form-group"><label class="form-label">Patient Name</label>
+              <select class="form-control-custom" id="apptPatient"><option>Jane Doe</option><option>Robert Brown</option><option>Alice Johnson</option><option>Mark Williams</option></select>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Doctor</label>
+                <select class="form-control-custom" id="apptDoctor"><option>Dr. James Wilson</option><option>Dr. Sarah Chen</option><option>Dr. Michael Torres</option><option>Dr. Emily Rose</option></select>
+              </div>
+              <div class="form-group"><label class="form-label">Department</label>
+                <select class="form-control-custom" id="apptDept"><option>Cardiology</option><option>Neurology</option><option>Pediatrics</option><option>General Medicine</option></select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Date</label><input class="form-control-custom" id="apptDate" type="date"></div>
+              <div class="form-group"><label class="form-label">Time</label><input class="form-control-custom" id="apptTime" type="time" value="09:00"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Visit Type</label>
+                <select class="form-control-custom" id="apptType"><option>Consultation</option><option>Follow-up</option><option>Emergency</option><option>Routine Checkup</option></select>
+              </div>
+              <div class="form-group"><label class="form-label">Status</label>
+                <select class="form-control-custom" id="apptStatus"><option>Scheduled</option><option>Completed</option><option>Cancelled</option></select>
+              </div>
+            </div>
+            <div class="form-group"><label class="form-label">Notes</label>
+              <textarea class="form-control-custom" id="apptNotes" rows="3" placeholder="Additional notes..."></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn-outline-custom" onclick="closeModal('apptModal')">Cancel</button>
+            <button class="btn-primary-custom" onclick="saveAppointment()"><i class="bi bi-check-lg me-1"></i>Book Appointment</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MEDICINES ===== -->
+    <div class="module-page" id="page-medicines">
+      <div class="toolbar">
+        <div class="search-input"><i class="bi bi-search"></i><input id="medSearch" type="text" placeholder="Search medicines..." oninput="renderMedicines()"></div>
+        <select class="form-control-custom" id="medCatFilter" onchange="renderMedicines()" style="width:auto;padding:9px 14px;">
+          <option value="">All Categories</option>
+          <option>Antibiotics</option><option>Analgesics</option><option>Cardiovascular</option>
+          <option>Antidiabetics</option><option>Vitamins</option>
+        </select>
+        <button class="btn-primary-custom" onclick="openModal('medModal','Add Medicine')"><i class="bi bi-plus-lg"></i> Add Medicine</button>
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="stat-card"><div class="icon-wrap ic-blue"><i class="bi bi-capsule-pill"></i></div><h3 id="medTotal">-</h3><p>Total Items</p></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="icon-wrap ic-green"><i class="bi bi-check-circle-fill"></i></div><h3 id="medInStock">-</h3><p>In Stock</p></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="icon-wrap ic-orange"><i class="bi bi-exclamation-triangle-fill"></i></div><h3 id="medLow">-</h3><p>Low Stock</p></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="icon-wrap ic-red"><i class="bi bi-x-circle-fill"></i></div><h3 id="medOut">-</h3><p>Out of Stock</p></div></div>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header"><h5>Medicine Inventory</h5></div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead><tr><th>Medicine</th><th>Category</th><th>Company</th><th>Price</th><th>Quantity</th><th>Stock Level</th><th>Expiry</th><th>Actions</th></tr></thead>
+            <tbody id="medTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-overlay" id="medModal">
+        <div class="modal-box">
+          <div class="modal-header">
+            <h5>Add Medicine</h5>
+            <button class="modal-close" onclick="closeModal('medModal')"><i class="bi bi-x-lg"></i></button>
+          </div>
+          <div class="modal-body">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Medicine Name</label><input class="form-control-custom" id="mName" placeholder="Amoxicillin"></div>
+              <div class="form-group"><label class="form-label">Category</label>
+                <select class="form-control-custom" id="mCategory">
+                  <option>Antibiotics</option><option>Analgesics</option><option>Cardiovascular</option><option>Antidiabetics</option><option>Vitamins</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Company</label><input class="form-control-custom" id="mCompany" placeholder="Pharma Co."></div>
+              <div class="form-group"><label class="form-label">Unit Price ($)</label><input class="form-control-custom" id="mPrice" type="number" step="0.01" placeholder="12.50"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Quantity</label><input class="form-control-custom" id="mQty" type="number" placeholder="500"></div>
+              <div class="form-group"><label class="form-label">Min Stock Level</label><input class="form-control-custom" id="mMinStock" type="number" placeholder="50"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Manufacture Date</label><input class="form-control-custom" id="mMfg" type="date"></div>
+              <div class="form-group"><label class="form-label">Expiry Date</label><input class="form-control-custom" id="mExpiry" type="date"></div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn-outline-custom" onclick="closeModal('medModal')">Cancel</button>
+            <button class="btn-primary-custom" onclick="saveMedicine()"><i class="bi bi-check-lg me-1"></i>Save Medicine</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== BILLING ===== -->
+    <div class="module-page" id="page-billing">
+      <div class="toolbar">
+        <div class="search-input"><i class="bi bi-search"></i><input id="billSearch" type="text" placeholder="Search bills..." oninput="renderBills()"></div>
+        <select class="form-control-custom" id="billStatusFilter" onchange="renderBills()" style="width:auto;padding:9px 14px;">
+          <option value="">All Status</option><option>Paid</option><option>Pending</option><option>Partial</option>
+        </select>
+        <button class="btn-primary-custom" onclick="openModal('billModal','Generate Bill')"><i class="bi bi-plus-lg"></i> Generate Bill</button>
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="stat-card"><div class="icon-wrap ic-blue"><i class="bi bi-receipt"></i></div><h3 id="billTotal">-</h3><p>Total Bills</p></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="icon-wrap ic-green"><i class="bi bi-check-circle-fill"></i></div><h3 id="billPaid">-</h3><p>Paid</p></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="icon-wrap ic-orange"><i class="bi bi-clock-fill"></i></div><h3 id="billPending">-</h3><p>Pending</p></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="icon-wrap ic-purple"><i class="bi bi-currency-dollar"></i></div><h3 id="billRevenue">-</h3><p>Total Revenue</p></div></div>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header"><h5>Bills & Invoices</h5></div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead><tr><th>Bill ID</th><th>Patient</th><th>Doctor</th><th>Services</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="billTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-overlay" id="billModal">
+        <div class="modal-box" style="width:600px;">
+          <div class="modal-header">
+            <h5>Generate Bill</h5>
+            <button class="modal-close" onclick="closeModal('billModal')"><i class="bi bi-x-lg"></i></button>
+          </div>
+          <div class="modal-body">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Patient</label>
+                <select class="form-control-custom" id="bPatient"><option>Jane Doe</option><option>Robert Brown</option><option>Alice Johnson</option><option>Mark Williams</option></select>
+              </div>
+              <div class="form-group"><label class="form-label">Doctor</label>
+                <select class="form-control-custom" id="bDoctor"><option>Dr. James Wilson</option><option>Dr. Sarah Chen</option><option>Dr. Michael Torres</option></select>
+              </div>
+            </div>
+            <p style="font-size:13px;font-weight:600;color:#0a1628;margin-bottom:12px;">Services</p>
+            <div id="serviceItems">
+              <div class="form-row service-row" style="margin-bottom:10px;">
+                <input class="form-control-custom" placeholder="Service name (e.g. Consultation)" id="svc0name">
+                <input class="form-control-custom" type="number" placeholder="Amount ($)" id="svc0amt" oninput="calcBillTotal()">
+              </div>
+            </div>
+            <button class="btn-outline-custom" style="font-size:13px;margin-bottom:16px;" onclick="addServiceRow()"><i class="bi bi-plus-lg me-1"></i>Add Service</button>
+            <div class="bill-total-row">
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:14px;color:#5a7184;">
+                <span>Subtotal</span><span id="bSubtotal">$0.00</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:14px;color:#5a7184;">
+                <span>Tax (10%)</span><span id="bTax">$0.00</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:700;color:#0a1628;">
+                <span>Total</span><span id="bTotal">$0.00</span>
+              </div>
+            </div>
+            <div class="form-row" style="margin-top:16px;">
+              <div class="form-group"><label class="form-label">Amount Paid ($)</label><input class="form-control-custom" id="bPaid" type="number" placeholder="0.00" oninput="calcBillTotal()"></div>
+              <div class="form-group"><label class="form-label">Payment Method</label>
+                <select class="form-control-custom" id="bPayMethod"><option>Cash</option><option>Card</option><option>Insurance</option><option>Bank Transfer</option></select>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn-outline-custom" onclick="closeModal('billModal')">Cancel</button>
+            <button class="btn-primary-custom" onclick="saveBill()"><i class="bi bi-receipt me-1"></i>Generate Bill</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== REPORTS ===== -->
+    <div class="module-page" id="page-reports">
+      <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="stat-card"><div class="icon-wrap ic-blue"><i class="bi bi-bar-chart-fill"></i></div><h3>12</h3><p>Reports Generated</p></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="icon-wrap ic-green"><i class="bi bi-download"></i></div><h3>48</h3><p>Downloads</p></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="icon-wrap ic-orange"><i class="bi bi-clock-history"></i></div><h3>3</h3><p>Pending</p></div></div>
+        <div class="col-md-3"><div class="stat-card"><div class="icon-wrap ic-purple"><i class="bi bi-calendar3"></i></div><h3>Monthly</h3><p>Report Cycle</p></div></div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="report-card" onclick="showToast('📊 Patient Report generated!')">
+            <div class="ri-icon ic-blue"><i class="bi bi-people-fill"></i></div>
+            <h6>Patient Report</h6>
+            <p>Complete patient statistics, admission/discharge records, diagnosis summary</p>
+            <div style="margin-top:14px;display:flex;gap:8px;">
+              <span style="font-size:12px;background:#e3f0ff;color:#1976d2;padding:3px 10px;border-radius:20px;font-weight:600;">PDF</span>
+              <span style="font-size:12px;background:#e8f5e9;color:#2e7d32;padding:3px 10px;border-radius:20px;font-weight:600;">Excel</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="report-card" onclick="showToast('💰 Revenue Report generated!')">
+            <div class="ri-icon ic-purple"><i class="bi bi-currency-dollar"></i></div>
+            <h6>Revenue Report</h6>
+            <p>Monthly revenue, billing summary, payment modes, outstanding dues</p>
+            <div style="margin-top:14px;display:flex;gap:8px;">
+              <span style="font-size:12px;background:#e3f0ff;color:#1976d2;padding:3px 10px;border-radius:20px;font-weight:600;">PDF</span>
+              <span style="font-size:12px;background:#e8f5e9;color:#2e7d32;padding:3px 10px;border-radius:20px;font-weight:600;">Excel</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="report-card" onclick="showToast('📅 Appointment Report generated!')">
+            <div class="ri-icon ic-orange"><i class="bi bi-calendar2-check-fill"></i></div>
+            <h6>Appointment Report</h6>
+            <p>Daily/weekly/monthly appointment counts, cancellations, trends</p>
+            <div style="margin-top:14px;display:flex;gap:8px;">
+              <span style="font-size:12px;background:#e3f0ff;color:#1976d2;padding:3px 10px;border-radius:20px;font-weight:600;">PDF</span>
+              <span style="font-size:12px;background:#e8f5e9;color:#2e7d32;padding:3px 10px;border-radius:20px;font-weight:600;">Excel</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="report-card" onclick="showToast('🩺 Doctor Report generated!')">
+            <div class="ri-icon ic-teal"><i class="bi bi-person-badge-fill"></i></div>
+            <h6>Doctor Performance Report</h6>
+            <p>Per-doctor patient count, appointments, ratings, revenue contribution</p>
+            <div style="margin-top:14px;display:flex;gap:8px;">
+              <span style="font-size:12px;background:#e3f0ff;color:#1976d2;padding:3px 10px;border-radius:20px;font-weight:600;">PDF</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="report-card" onclick="showToast('💊 Medicine Report generated!')">
+            <div class="ri-icon ic-red"><i class="bi bi-capsule-pill"></i></div>
+            <h6>Medicine Inventory Report</h6>
+            <p>Stock levels, expiry alerts, usage trends, reorder recommendations</p>
+            <div style="margin-top:14px;display:flex;gap:8px;">
+              <span style="font-size:12px;background:#e3f0ff;color:#1976d2;padding:3px 10px;border-radius:20px;font-weight:600;">PDF</span>
+              <span style="font-size:12px;background:#e8f5e9;color:#2e7d32;padding:3px 10px;border-radius:20px;font-weight:600;">Excel</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="report-card" onclick="showToast('📈 Analytics Report generated!')">
+            <div class="ri-icon ic-green"><i class="bi bi-graph-up-arrow"></i></div>
+            <h6>Analytics & Insights</h6>
+            <p>Hospital performance KPIs, department-wise breakdown, growth trends</p>
+            <div style="margin-top:14px;display:flex;gap:8px;">
+              <span style="font-size:12px;background:#e3f0ff;color:#1976d2;padding:3px 10px;border-radius:20px;font-weight:600;">PDF</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Department Chart (CSS-only bar chart) -->
+      <div class="section-card mt-4">
+        <div class="section-card-header"><h5><i class="bi bi-bar-chart-fill me-2" style="color:#1976d2"></i>Department Statistics</h5></div>
+        <div class="section-card-body">
+          <div id="deptChart"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end page-content -->
+</div><!-- end main-content -->
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ==================== DATA ====================
+const colors = ['#1976d2','#2e7d32','#ed6c02','#7b1fa2','#00695c','#c62828'];
+const bgColors = ['#e3f0ff','#e8f5e9','#fff3e0','#f3e5f5','#e0f2f1','#ffebee'];
+const avatarColors = ['#1976d2','#2e7d32','#ed6c02','#7b1fa2','#00695c','#c62828','#1565c0','#ad1457'];
+
+let doctors = [
+  {id:1,first:'James',last:'Wilson',dept:'Cardiology',spec:'Interventional Cardiologist',phone:'+1 (555) 234-5678',email:'james.w@hospital.com',join:'2019-03-15',status:'Active',patients:128},
+  {id:2,first:'Sarah',last:'Chen',dept:'Neurology',spec:'Neurologist',phone:'+1 (555) 345-6789',email:'sarah.c@hospital.com',join:'2020-07-01',status:'Active',patients:96},
+  {id:3,first:'Michael',last:'Torres',dept:'Pediatrics',spec:'Pediatrician',phone:'+1 (555) 456-7890',email:'michael.t@hospital.com',join:'2018-11-20',status:'Active',patients:214},
+  {id:4,first:'Emily',last:'Rose',dept:'Dermatology',spec:'Dermatologist',phone:'+1 (555) 567-8901',email:'emily.r@hospital.com',join:'2021-02-10',status:'Active',patients:87},
+  {id:5,first:'Robert',last:'Kim',dept:'Orthopedics',spec:'Orthopedic Surgeon',phone:'+1 (555) 678-9012',email:'robert.k@hospital.com',join:'2017-08-05',status:'Active',patients:156},
+  {id:6,first:'Angela',last:'Patel',dept:'General Medicine',spec:'General Physician',phone:'+1 (555) 789-0123',email:'angela.p@hospital.com',join:'2022-01-15',status:'Inactive',patients:43},
+];
+let patients = [
+  {id:1,first:'Jane',last:'Doe',age:34,gender:'Female',blood:'O+',phone:'+1 (555) 111-2222',address:'123 Main St',doctor:'Dr. James Wilson',admit:'2025-06-10',status:'Active'},
+  {id:2,first:'Robert',last:'Brown',age:52,gender:'Male',blood:'A+',phone:'+1 (555) 222-3333',address:'456 Oak Ave',doctor:'Dr. Sarah Chen',admit:'2025-06-15',status:'Active'},
+  {id:3,first:'Alice',last:'Johnson',age:28,gender:'Female',blood:'B-',phone:'+1 (555) 333-4444',address:'789 Pine Rd',doctor:'Dr. Michael Torres',admit:'2025-06-18',status:'Active'},
+  {id:4,first:'Mark',last:'Williams',age:61,gender:'Male',blood:'AB+',phone:'+1 (555) 444-5555',address:'321 Elm Blvd',doctor:'Dr. Robert Kim',admit:'2025-05-20',status:'Inactive'},
+  {id:5,first:'Linda',last:'Martinez',age:45,gender:'Female',blood:'O-',phone:'+1 (555) 555-6666',address:'654 Cedar Ln',doctor:'Dr. Emily Rose',admit:'2025-06-20',status:'Active'},
+  {id:6,first:'Tom',last:'Davis',age:38,gender:'Male',blood:'A-',phone:'+1 (555) 666-7777',address:'987 Maple Dr',doctor:'Dr. James Wilson',admit:'2025-06-22',status:'Active'},
+];
+let appointments = [
+  {id:1,patient:'Jane Doe',doctor:'Dr. James Wilson',dept:'Cardiology',date:'2025-06-27',time:'09:00',type:'Consultation',status:'Scheduled'},
+  {id:2,patient:'Robert Brown',doctor:'Dr. Sarah Chen',dept:'Neurology',date:'2025-06-27',time:'10:30',type:'Follow-up',status:'Completed'},
+  {id:3,patient:'Alice Johnson',doctor:'Dr. Michael Torres',dept:'Pediatrics',date:'2025-06-27',time:'11:00',type:'Routine Checkup',status:'Scheduled'},
+  {id:4,patient:'Mark Williams',doctor:'Dr. Robert Kim',dept:'Orthopedics',date:'2025-06-28',time:'14:00',type:'Consultation',status:'Pending'},
+  {id:5,patient:'Linda Martinez',doctor:'Dr. Emily Rose',dept:'Dermatology',date:'2025-06-28',time:'15:30',type:'Follow-up',status:'Scheduled'},
+  {id:6,patient:'Tom Davis',doctor:'Dr. James Wilson',dept:'Cardiology',date:'2025-06-26',time:'08:30',type:'Emergency',status:'Completed'},
+];
+let medicines = [
+  {id:1,name:'Amoxicillin 500mg',category:'Antibiotics',company:'PharmaCo',price:12.50,qty:450,minStock:50,mfg:'2024-01-01',expiry:'2026-12-31'},
+  {id:2,name:'Paracetamol 500mg',category:'Analgesics',company:'MedLife',price:3.20,qty:1200,minStock:200,mfg:'2024-03-01',expiry:'2026-06-30'},
+  {id:3,name:'Atorvastatin 20mg',category:'Cardiovascular',company:'HeartCare',price:28.75,qty:35,minStock:50,mfg:'2023-12-01',expiry:'2025-11-30'},
+  {id:4,name:'Metformin 850mg',category:'Antidiabetics',company:'DiabaCure',price:15.00,qty:0,minStock:100,mfg:'2024-02-01',expiry:'2026-01-31'},
+  {id:5,name:'Vitamin D3 1000IU',category:'Vitamins',company:'VitaPlus',price:8.90,qty:800,minStock:100,mfg:'2024-05-01',expiry:'2027-04-30'},
+  {id:6,name:'Ciprofloxacin 500mg',category:'Antibiotics',company:'PharmaCo',price:22.00,qty:60,minStock:80,mfg:'2024-04-01',expiry:'2026-03-31'},
+];
+let bills = [
+  {id:'INV-001',patient:'Jane Doe',doctor:'Dr. James Wilson',services:'Consultation, ECG',amount:280,paid:280,status:'Paid'},
+  {id:'INV-002',patient:'Robert Brown',doctor:'Dr. Sarah Chen',services:'MRI Scan, Consultation',amount:1450,paid:500,status:'Partial'},
+  {id:'INV-003',patient:'Alice Johnson',doctor:'Dr. Michael Torres',services:'Routine Checkup',amount:120,paid:0,status:'Pending'},
+  {id:'INV-004',patient:'Mark Williams',doctor:'Dr. Robert Kim',services:'X-Ray, Surgery',amount:5200,paid:5200,status:'Paid'},
+  {id:'INV-005',patient:'Linda Martinez',doctor:'Dr. Emily Rose',services:'Skin Test, Treatment',amount:380,paid:380,status:'Paid'},
+];
+
+// ==================== NAVIGATION ====================
+const pageTitles = {
+  dashboard:'Dashboard',doctors:'Doctor Management',patients:'Patient Management',
+  appointments:'Appointment Booking',medicines:'Medicine Inventory',billing:'Billing & Invoices',reports:'Reports & Analytics'
+};
+const pageSubs = {
+  dashboard:'Overview of hospital operations',doctors:'Manage hospital doctors',patients:'Manage patient records',
+  appointments:'Book and manage appointments',medicines:'Track medicine inventory',billing:'Bills and payments',reports:'Generate and view reports'
+};
+
+function showPage(page, btn) {
+  document.querySelectorAll('.module-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  if(btn) btn.classList.add('active');
+  else {
+    document.querySelectorAll('.nav-link').forEach(l => {
+      if(l.getAttribute('onclick') && l.getAttribute('onclick').includes("'" + page + "'")) l.classList.add('active');
+    });
+  }
+  document.getElementById('pageTitle').textContent = pageTitles[page] || page;
+  document.getElementById('pageSubtitle').textContent = pageSubs[page] || '';
+  if(page==='doctors') renderDoctors();
+  if(page==='patients') renderPatients();
+  if(page==='appointments') renderAppointments();
+  if(page==='medicines') renderMedicines();
+  if(page==='billing') renderBills();
+  if(page==='reports') renderReports();
+}
+
+// ==================== UTILS ====================
+function getInitials(first, last) { return (first[0]||'') + (last[0]||''); }
+function avatarColor(str) { let h=0; for(let c of str) h = (h*31 + c.charCodeAt(0))%avatarColors.length; return avatarColors[h]; }
+function statusBadge(s) {
+  const map = {Active:'badge-active',Inactive:'badge-inactive',Paid:'badge-active',Pending:'badge-pending',Partial:'badge-pending',Completed:'badge-completed',Scheduled:'badge-completed',Cancelled:'badge-inactive'};
+  return `<span class="badge-status ${map[s]||'badge-pending'}">${s}</span>`;
+}
+function openModal(id, title) {
+  if(title) { const el = document.getElementById(id.replace('Modal','')+'ModalTitle'); if(el) el.textContent = title; }
+  document.getElementById(id).classList.add('show');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function showToast(msg) {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast-msg';
+  t.innerHTML = msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ==================== LOGIN ====================
+function doLogin() {
+  const email = document.getElementById('loginEmail').value;
+  const pass = document.getElementById('loginPass').value;
+  if(email === 'admin@hospital.com' && pass === 'admin123') {
+    document.getElementById('login-page').style.display = 'none';
+    renderDashboard();
+    showToast('✅ Welcome back, Dr. Admin!');
+  } else {
+    showToast('❌ Invalid credentials. Use demo credentials.');
+  }
+}
+document.getElementById('loginPass').addEventListener('keypress', e => { if(e.key==='Enter') doLogin(); });
+
+function doLogout() {
+  document.getElementById('login-page').style.display = 'flex';
+  showToast('👋 Logged out successfully');
+}
+
+// ==================== DASHBOARD ====================
+function renderDashboard() {
+  const d = new Date();
+  document.getElementById('currentDate').textContent = d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  // Today appointments
+  const today = new Date().toISOString().slice(0,10);
+  const todayAppts = appointments.filter(a => a.date === '2025-06-27');
+  const el = document.getElementById('dashAppts');
+  el.innerHTML = todayAppts.length ? todayAppts.map(a => `
+    <div class="appointment-slot">
+      <div class="time-badge">${a.time}</div>
+      <div style="flex:1;">
+        <p style="font-size:14px;font-weight:600;margin:0;">${a.patient}</p>
+        <p style="font-size:12px;color:#8095a8;margin:0;">${a.doctor} · ${a.type}</p>
+      </div>
+      ${statusBadge(a.status)}
+    </div>
+  `).join('') : '<p style="color:#8095a8;text-align:center;padding:20px;">No appointments today</p>';
+
+  // Dept overview
+  const depts = [{n:'Cardiology',docs:8,pts:312,color:'#1976d2'},{n:'Neurology',docs:6,pts:224,color:'#7b1fa2'},{n:'Pediatrics',docs:10,pts:418,color:'#2e7d32'},{n:'Orthopedics',docs:7,pts:198,color:'#ed6c02'},{n:'General',docs:12,pts:510,color:'#00695c'}];
+  const maxPts = Math.max(...depts.map(d=>d.pts));
+  document.getElementById('deptOverview').innerHTML = depts.map(d => `
+    <div style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+        <span style="font-size:13px;font-weight:600;">${d.n}</span>
+        <span style="font-size:12px;color:#8095a8;">${d.docs} docs · ${d.pts} pts</span>
+      </div>
+      <div class="mini-chart"><div class="fill" style="width:${Math.round(d.pts/maxPts*100)}%;background:${d.color};"></div></div>
+    </div>
+  `).join('');
+}
+
+// ==================== DOCTORS ====================
+function renderDoctors() {
+  const q = (document.getElementById('doctorSearch').value||'').toLowerCase();
+  const dept = document.getElementById('deptFilter').value;
+  const filtered = doctors.filter(d =>
+    (`${d.first} ${d.last} ${d.dept} ${d.spec}`).toLowerCase().includes(q) &&
+    (!dept || d.dept === dept)
+  );
+  document.getElementById('doctorCount').textContent = `${filtered.length} doctors`;
+  document.getElementById('doctorTbody').innerHTML = filtered.map((d,i) => {
+    const col = avatarColor(d.first+d.last);
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:10px;">
+        <div class="avatar-sm" style="background:${col}20;color:${col};">${getInitials(d.first,d.last)}</div>
+        <div><p style="font-weight:600;margin:0;font-size:14px;">Dr. ${d.first} ${d.last}</p><p style="font-size:12px;color:#8095a8;margin:0;">${d.email}</p></div>
+      </div></td>
+      <td>${d.dept}</td>
+      <td>${d.spec}</td>
+      <td>${d.phone}</td>
+      <td>${d.patients}</td>
+      <td>${statusBadge(d.status)}</td>
+      <td><div style="display:flex;gap:6px;">
+        <button class="action-btn" onclick="editDoctor(${d.id})" title="Edit"><i class="bi bi-pencil"></i></button>
+        <button class="action-btn danger" onclick="deleteDoctor(${d.id})" title="Delete"><i class="bi bi-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" style="text-align:center;padding:30px;color:#8095a8;">No doctors found</td></tr>';
+}
+function saveDoctor() {
+  const first = document.getElementById('dFirstName').value.trim();
+  const last = document.getElementById('dLastName').value.trim();
+  if(!first || !last) { showToast('⚠️ Please fill in all required fields'); return; }
+  const newId = Math.max(...doctors.map(d=>d.id)) + 1;
+  doctors.push({
+    id: newId, first, last,
+    dept: document.getElementById('dDept').value,
+    spec: document.getElementById('dSpec').value,
+    phone: document.getElementById('dPhone').value,
+    email: document.getElementById('dEmail').value,
+    join: document.getElementById('dJoin').value,
+    status: document.getElementById('dStatus').value,
+    patients: 0
+  });
+  closeModal('doctorModal');
+  renderDoctors();
+  showToast('✅ Doctor added successfully!');
+  ['dFirstName','dLastName','dSpec','dPhone','dEmail','dJoin'].forEach(id => document.getElementById(id).value='');
+}
+function editDoctor(id) { showToast('✏️ Edit mode — pre-fill coming in backend integration'); openModal('doctorModal','Edit Doctor'); }
+function deleteDoctor(id) {
+  if(!confirm('Delete this doctor?')) return;
+  doctors = doctors.filter(d => d.id !== id);
+  renderDoctors();
+  showToast('🗑️ Doctor deleted');
+}
+
+// ==================== PATIENTS ====================
+function renderPatients() {
+  const q = (document.getElementById('patientSearch').value||'').toLowerCase();
+  const filtered = patients.filter(p => (`${p.first} ${p.last} ${p.doctor} ${p.blood}`).toLowerCase().includes(q));
+  document.getElementById('patientCount').textContent = `${filtered.length} patients`;
+  document.getElementById('patientTbody').innerHTML = filtered.map(p => {
+    const col = avatarColor(p.first+p.last);
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:10px;">
+        <div class="avatar-sm" style="background:${col}20;color:${col};">${getInitials(p.first,p.last)}</div>
+        <div><p style="font-weight:600;margin:0;font-size:14px;">${p.first} ${p.last}</p><p style="font-size:12px;color:#8095a8;margin:0;">${p.address}</p></div>
+      </div></td>
+      <td>${p.age} yrs / ${p.gender}</td>
+      <td><span class="badge-status badge-completed">${p.blood}</span></td>
+      <td>${p.phone}</td>
+      <td>${p.admit}</td>
+      <td>${p.doctor}</td>
+      <td>${statusBadge(p.status)}</td>
+      <td><div style="display:flex;gap:6px;">
+        <button class="action-btn" onclick="showToast('✏️ Edit coming soon')" title="Edit"><i class="bi bi-pencil"></i></button>
+        <button class="action-btn danger" onclick="deletePatient(${p.id})" title="Delete"><i class="bi bi-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" style="text-align:center;padding:30px;color:#8095a8;">No patients found</td></tr>';
+}
+function savePatient() {
+  const first = document.getElementById('pFirstName').value.trim();
+  const last = document.getElementById('pLastName').value.trim();
+  if(!first || !last) { showToast('⚠️ Please fill in required fields'); return; }
+  patients.push({
+    id: Math.max(...patients.map(p=>p.id)) + 1, first, last,
+    age: parseInt(document.getElementById('pAge').value)||0,
+    gender: document.getElementById('pGender').value,
+    blood: document.getElementById('pBlood').value,
+    phone: document.getElementById('pPhone').value,
+    address: document.getElementById('pAddress').value,
+    doctor: document.getElementById('pDoctor').value,
+    admit: document.getElementById('pAdmit').value,
+    status: 'Active'
+  });
+  closeModal('patientModal');
+  renderPatients();
+  showToast('✅ Patient added successfully!');
+  ['pFirstName','pLastName','pAge','pPhone','pAddress'].forEach(id => document.getElementById(id).value='');
+}
+function deletePatient(id) {
+  if(!confirm('Delete this patient?')) return;
+  patients = patients.filter(p => p.id !== id);
+  renderPatients();
+  showToast('🗑️ Patient deleted');
+}
+
+// ==================== APPOINTMENTS ====================
+function renderAppointments() {
+  const q = (document.getElementById('apptSearch').value||'').toLowerCase();
+  const dateF = document.getElementById('apptDateFilter').value;
+  const filtered = appointments.filter(a =>
+    (`${a.patient} ${a.doctor} ${a.dept} ${a.type}`).toLowerCase().includes(q) &&
+    (!dateF || a.date === dateF)
+  );
+  document.getElementById('apptCount').textContent = `${filtered.length} appointments`;
+  document.getElementById('apptTbody').innerHTML = filtered.map(a => `
+    <tr>
+      <td><span style="font-weight:600;">${a.patient}</span></td>
+      <td>${a.doctor}</td>
+      <td>${a.dept}</td>
+      <td>${a.date}</td>
+      <td><span class="badge-status badge-completed">${a.time}</span></td>
+      <td>${a.type}</td>
+      <td>${statusBadge(a.status)}</td>
+      <td><div style="display:flex;gap:6px;">
+        <button class="action-btn" onclick="showToast('✏️ Edit coming soon')" title="Edit"><i class="bi bi-pencil"></i></button>
+        <button class="action-btn danger" onclick="deleteAppt(${a.id})" title="Cancel"><i class="bi bi-x-lg"></i></button>
+      </div></td>
+    </tr>
+  `).join('') || '<tr><td colspan="8" style="text-align:center;padding:30px;color:#8095a8;">No appointments found</td></tr>';
+}
+function saveAppointment() {
+  appointments.push({
+    id: Math.max(...appointments.map(a=>a.id)) + 1,
+    patient: document.getElementById('apptPatient').value,
+    doctor: document.getElementById('apptDoctor').value,
+    dept: document.getElementById('apptDept').value,
+    date: document.getElementById('apptDate').value || new Date().toISOString().slice(0,10),
+    time: document.getElementById('apptTime').value,
+    type: document.getElementById('apptType').value,
+    status: document.getElementById('apptStatus').value,
+  });
+  closeModal('apptModal');
+  renderAppointments();
+  showToast('✅ Appointment booked!');
+}
+function deleteAppt(id) {
+  if(!confirm('Cancel this appointment?')) return;
+  appointments = appointments.filter(a => a.id !== id);
+  renderAppointments();
+  showToast('🗑️ Appointment cancelled');
+}
+
+// ==================== MEDICINES ====================
+function getStockLevel(m) {
+  if(m.qty === 0) return {label:'Out of Stock', cls:'badge-inactive', bar:'stock-low', pct:0};
+  if(m.qty < m.minStock) return {label:'Low Stock', cls:'badge-pending', bar:'stock-med', pct:Math.round(m.qty/m.minStock*100)};
+  return {label:'In Stock', cls:'badge-active', bar:'stock-high', pct:100};
+}
+function renderMedicines() {
+  const q = (document.getElementById('medSearch').value||'').toLowerCase();
+  const cat = document.getElementById('medCatFilter').value;
+  const filtered = medicines.filter(m =>
+    (`${m.name} ${m.category} ${m.company}`).toLowerCase().includes(q) &&
+    (!cat || m.category === cat)
+  );
+  document.getElementById('medTotal').textContent = medicines.length;
+  document.getElementById('medInStock').textContent = medicines.filter(m=>m.qty>=m.minStock).length;
+  document.getElementById('medLow').textContent = medicines.filter(m=>m.qty>0&&m.qty<m.minStock).length;
+  document.getElementById('medOut').textContent = medicines.filter(m=>m.qty===0).length;
+  document.getElementById('medTbody').innerHTML = filtered.map(m => {
+    const s = getStockLevel(m);
+    return `<tr>
+      <td><span style="font-weight:600;">${m.name}</span></td>
+      <td><span class="badge-status badge-completed">${m.category}</span></td>
+      <td>${m.company}</td>
+      <td>$${m.price.toFixed(2)}</td>
+      <td>${m.qty}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="stock-bar ${s.bar}" style="width:60px;"><div class="fill" style="width:${s.pct}%"></div></div>
+          <span class="badge-status ${s.cls}" style="font-size:11px;">${s.label}</span>
+        </div>
+      </td>
+      <td style="font-size:13px;color:${new Date(m.expiry)<new Date()?'#c62828':'#1a2332'}">${m.expiry}</td>
+      <td><div style="display:flex;gap:6px;">
+        <button class="action-btn" onclick="showToast('✏️ Edit coming soon')" title="Edit"><i class="bi bi-pencil"></i></button>
+        <button class="action-btn danger" onclick="deleteMed(${m.id})" title="Delete"><i class="bi bi-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" style="text-align:center;padding:30px;color:#8095a8;">No medicines found</td></tr>';
+}
+function saveMedicine() {
+  const name = document.getElementById('mName').value.trim();
+  if(!name) { showToast('⚠️ Please enter medicine name'); return; }
+  medicines.push({
+    id: Math.max(...medicines.map(m=>m.id)) + 1,
+    name, category: document.getElementById('mCategory').value,
+    company: document.getElementById('mCompany').value,
+    price: parseFloat(document.getElementById('mPrice').value)||0,
+    qty: parseInt(document.getElementById('mQty').value)||0,
+    minStock: parseInt(document.getElementById('mMinStock').value)||50,
+    mfg: document.getElementById('mMfg').value,
+    expiry: document.getElementById('mExpiry').value
+  });
+  closeModal('medModal');
+  renderMedicines();
+  showToast('✅ Medicine added!');
+  ['mName','mCompany','mPrice','mQty','mMinStock','mMfg','mExpiry'].forEach(id => document.getElementById(id).value='');
+}
+function deleteMed(id) {
+  if(!confirm('Delete this medicine?')) return;
+  medicines = medicines.filter(m => m.id !== id);
+  renderMedicines();
+  showToast('🗑️ Medicine deleted');
+}
+
+// ==================== BILLING ====================
+let svcCount = 1;
+function addServiceRow() {
+  const id = svcCount++;
+  const row = document.createElement('div');
+  row.className = 'form-row service-row';
+  row.style.marginBottom = '10px';
+  row.innerHTML = `<input class="form-control-custom" placeholder="Service name" id="svc${id}name"><input class="form-control-custom" type="number" placeholder="Amount ($)" id="svc${id}amt" oninput="calcBillTotal()">`;
+  document.getElementById('serviceItems').appendChild(row);
+}
+function calcBillTotal() {
+  let sub = 0;
+  document.querySelectorAll('.service-row').forEach((row,i) => {
+    const amtEl = row.querySelector('input[type="number"]');
+    if(amtEl) sub += parseFloat(amtEl.value)||0;
+  });
+  const tax = sub * 0.1;
+  const total = sub + tax;
+  document.getElementById('bSubtotal').textContent = '$' + sub.toFixed(2);
+  document.getElementById('bTax').textContent = '$' + tax.toFixed(2);
+  document.getElementById('bTotal').textContent = '$' + total.toFixed(2);
+}
+function renderBills() {
+  const q = (document.getElementById('billSearch').value||'').toLowerCase();
+  const sf = document.getElementById('billStatusFilter').value;
+  const filtered = bills.filter(b =>
+    (`${b.id} ${b.patient} ${b.doctor} ${b.services}`).toLowerCase().includes(q) &&
+    (!sf || b.status === sf)
+  );
+  document.getElementById('billTotal').textContent = bills.length;
+  document.getElementById('billPaid').textContent = bills.filter(b=>b.status==='Paid').length;
+  document.getElementById('billPending').textContent = bills.filter(b=>b.status!=='Paid').length;
+  const rev = bills.filter(b=>b.status==='Paid').reduce((s,b)=>s+b.amount,0);
+  document.getElementById('billRevenue').textContent = '$' + rev.toLocaleString();
+  document.getElementById('billTbody').innerHTML = filtered.map(b => `
+    <tr>
+      <td><span style="font-weight:600;color:#1976d2;">${b.id}</span></td>
+      <td>${b.patient}</td>
+      <td>${b.doctor}</td>
+      <td style="font-size:12px;color:#5a7184;">${b.services}</td>
+      <td><strong>$${b.amount.toFixed(2)}</strong></td>
+      <td style="color:#2e7d32;font-weight:600;">$${b.paid.toFixed(2)}</td>
+      <td style="color:${b.amount-b.paid>0?'#c62828':'#2e7d32'};font-weight:600;">$${(b.amount-b.paid).toFixed(2)}</td>
+      <td>${statusBadge(b.status)}</td>
+      <td><div style="display:flex;gap:6px;">
+        <button class="action-btn" onclick="showToast('🖨️ Print invoice — connect to backend')" title="Print"><i class="bi bi-printer"></i></button>
+        <button class="action-btn danger" onclick="deleteBill('${b.id}')" title="Delete"><i class="bi bi-trash"></i></button>
+      </div></td>
+    </tr>
+  `).join('') || '<tr><td colspan="9" style="text-align:center;padding:30px;color:#8095a8;">No bills found</td></tr>';
+}
+function saveBill() {
+  let sub = 0;
+  const svcNames = [];
+  document.querySelectorAll('.service-row').forEach(row => {
+    const nameEl = row.querySelector('input[type="text"],input:not([type="number"])');
+    const amtEl = row.querySelector('input[type="number"]');
+    if(nameEl && nameEl.value) svcNames.push(nameEl.value);
+    if(amtEl) sub += parseFloat(amtEl.value)||0;
+  });
+  const total = sub * 1.1;
+  const paid = parseFloat(document.getElementById('bPaid').value)||0;
+  const status = paid >= total ? 'Paid' : paid > 0 ? 'Partial' : 'Pending';
+  const newId = 'INV-' + String(bills.length + 1).padStart(3,'0');
+  bills.push({
+    id: newId,
+    patient: document.getElementById('bPatient').value,
+    doctor: document.getElementById('bDoctor').value,
+    services: svcNames.join(', ') || 'General Services',
+    amount: parseFloat(total.toFixed(2)),
+    paid: parseFloat(paid.toFixed(2)),
+    status
+  });
+  closeModal('billModal');
+  renderBills();
+  showToast('✅ Bill generated — ' + newId);
+  document.getElementById('serviceItems').innerHTML = `<div class="form-row service-row" style="margin-bottom:10px;"><input class="form-control-custom" placeholder="Service name" id="svc0name"><input class="form-control-custom" type="number" placeholder="Amount ($)" id="svc0amt" oninput="calcBillTotal()"></div>`;
+  svcCount = 1;
+  calcBillTotal();
+}
+function deleteBill(id) {
+  if(!confirm('Delete this bill?')) return;
+  bills = bills.filter(b => b.id !== id);
+  renderBills();
+  showToast('🗑️ Bill deleted');
+}
+
+// ==================== REPORTS ====================
+function renderReports() {
+  const depts = ['Cardiology','Neurology','Pediatrics','Orthopedics','General Medicine','Dermatology'];
+  const vals = [312, 224, 418, 198, 510, 143];
+  const max = Math.max(...vals);
+  document.getElementById('deptChart').innerHTML = depts.map((d,i) => `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+      <span style="width:120px;font-size:13px;font-weight:600;color:#1a2332;flex-shrink:0;">${d}</span>
+      <div style="flex:1;background:#f0f4f8;border-radius:4px;height:28px;overflow:hidden;">
+        <div style="width:${Math.round(vals[i]/max*100)}%;height:100%;background:${colors[i]};border-radius:4px;display:flex;align-items:center;padding-left:10px;">
+          <span style="font-size:12px;font-weight:700;color:#fff;">${vals[i]} pts</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// Close modals on backdrop click
+document.querySelectorAll('.modal-overlay').forEach(mo => {
+  mo.addEventListener('click', e => { if(e.target === mo) mo.classList.remove('show'); });
+});
+
+// Set date
+const d = new Date();
+document.getElementById('currentDate').textContent = d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+</script>
+</body>
+</html>
